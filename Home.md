@@ -158,4 +158,25 @@ Read operation will be stored in result
 # Advanced settings
 You can customize the library to drive other servo. It has been written for AX Dynamixel model, but shoul work with MX TTL series, except a few commands (PID control of MX series vs Compliance for AX series).
 For convenience, all the adress register & protocol command have been put in a separate file `DynamixelArduinoConfig.h`. To tweak it with your servo, simply edit it, but take care of the value you enter : invalid address could drive to unpredictable results.
+
+# Example : DynamixelMonitor
+
+`DynamixelMonitor.ino` is provided with the library to illustrate how to use. To drive servo, open Serial Monitor in Arduino IDE and send command (upper part of the window):
+  - `ID2` change PC operation to servo ID 2 for example
+  - `ping` will ping servo (ID previously entered, by default PC will operate servo ID 1)
+  - `action` will drive the reg command of the servo (see dynamixel doc)
+  - `reboot` will reboot servo (ID previously entered, by default PC will operate servo ID 1)
+  - `model` will return the servo model
+  - `firmware` will return the servo firmware
+  - `setID3` will set the servo ID (the one operated by the PC) to ID 3
+  - `led1` will turn on the led ("led0" to turn off)
+  - `move100` will move the servo to an angle of 100 (see dynamixel doc). It will also print the present position of servo during the movement.
+  - `speed300` will set the speed to 300 (see dynamixel doc). Note that in DynamixelArduino lib provide a dxl::setGoalPositionAtSpeed(ID, position, speed) method
+  - `torque20` will set up the servo torque to 20 (see dynamixel doc)
+  - `voltage` will return the voltage of the servo (to be divided by 10 to get it in Volt)
+  - `temperature` will return the temperature of the servo (in celsius)
+  - `regmove100` will load an reg action. It has been provide to illustrate how to use advanced use of the lib (type 'action' to trigger the reg action)
+
+All the command send in the serial monitor should be follow by a hit on the enter key. Please not that there is no space between command and arguments
+The result of the command (including catching error) is return in the serial monitor.
   
