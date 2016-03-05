@@ -13,7 +13,7 @@ Please check the datasheet of your board for this limitation.
 In addition, Dynamixel servo should be grounded with the Arduino board.
 The power supply for Dynamixel servo is 9~12V and should be grounded with the Arduino board.
 
-![text](images/DynamixelArduino_bb.png)
+![text](../DynamixelArduino/images/DynamixelArduino_bb.png)
 
 # Install library
 Just as all Arduino library, you should put all the file of the repository in your `arduino-x-x-x/libraries/` folder. Create a new directory (name it DynamixelArduino for example) and copy the files. The best way to do this is to create a local repository in the new directory, and to clone the github repository of DynamixelArduino. That way, you will be able to update it just by pulling the new version.
