@@ -1,10 +1,14 @@
 Welcome to the DynamixelArduino wiki!
 
 # Introduction
-This Arduino library is use to drive Dynamixel servo, using only one wire. It use SoftHalfDuplexSerial library for Arduino available here: https://github.com/akira215/SoftHalfDuplexSerial-for-Arduino .
-No additional harware is required, since the SoftHalfDuplexSerial library commute Tx and Rx data on one pin.
+This Arduino library is use to drive Dynamixel servo, using halfDuplexSerial object to communicate (available here : [https://github.com/akira215/HalfDuplexSerial-for-Arduino](https://github.com/akira215/HalfDuplexSerial-for-Arduino). This lib could either use Arduino built in UART, using a direction pin to switch between Tx & Rx (hardHalfDuplexSerial class : 3 wire connection) or use softHalfDuplex class, using only one wire (directy connected with Dynamixel servo.
+The library is divided in a main class `dxl` and two derivated class `dxlAx` and `dxlMx` depending on servo to be driven.
+
+
 
 # Hardware
+### Using softHalfDuplexSerial
+No additional harware is required, since the SoftHalfDuplexSerial library commute Tx and Rx data on one pin.
 Just one connection is required with Dynamixel data line. 
 As described in SoftHalfDuplexSerial library, the chosen pin should support change interrupts: 
  - 0n the Mega and Mega 2560 only the following can be used for RX: 10, 11, 12, 13, 14, 15, 50, 51, 52, 53, A8 (62), A9 (63), A10 (64), A11 (65), A12 (66), A13 (67), A14 (68), A15 (69).
@@ -12,8 +16,17 @@ As described in SoftHalfDuplexSerial library, the chosen pin should support chan
 Please check the datasheet of your board for this limitation.
 In addition, Dynamixel servo should be grounded with the Arduino board.
 The power supply for Dynamixel servo is 9~12V and should be grounded with the Arduino board.
+The baudrate is limitated to 57 600 or 115 200 bps using a 16MHz Arduino board.
 
 ![Dynamixel Arduino harware connection](https://raw.githubusercontent.com/akira215/DynamixelArduino/master/images/DynamixelArduino_bb.png)
+
+### Using hardHalfDuplexSerial
+3 wires are used to communicate : UART Tx, UART Rx and an additional direction pin, which will be put to high TTL level only during transmitting. This could be useful to drive a MAX485 for example, or a tri state buffer if TTL level dynamixel servo.
+The baudrate is limitated to 400 000 bps using a 16MHz Arduino board.
+
+![MAX485 hardware connection](https://raw.githubusercontent.com/akira215/DynamixelArduino/master/images/Max485Schematic.jpg)
+
+
 
 # Install library
 Just as all Arduino library, you should put all the file of the repository in your `arduino-x-x-x/libraries/` folder. Create a new directory (name it DynamixelArduino for example) and copy the files. The best way to do this is to create a local repository in the new directory, and to clone the github repository of DynamixelArduino. That way, you will be able to update it just by pulling the new version.
@@ -21,8 +34,9 @@ Just as all Arduino library, you should put all the file of the repository in yo
 
 # Getting started
 At first, simply construct a dxl object 
-`dxl dxlCom(8); // data pin 8`
-The only argument of the constructor is the data pin of the Arduino board
+`dxl dxlCom(&port);`
+The only argument of the constructor is a pointer of the port to be used to communicate.
+Take care thatin case of hardSerialDuplexSerial, instances are already constructed in `HardSerialDuplexSerial.cpp` (hdSerialx). Dir pin should be setup (using `hdSerialx.setDirPin(xx)`) **before** calling the begin method.
 Then you will have to initiate the communication by 
 `dxlCom.begin(57600);`
 The argument is the baudrate of communication with the servo(s). Please check that the servo have been set up with the same baudrate.
@@ -30,7 +44,7 @@ Once this two steps done, all the method of the class could be called.
 
 # Public Methods
 ### unsigned short getError() const 
-return the error of the last communication (Tx or Rx). The error could be test using mask`(getError() && DXL_ERR_VOLTAGE)`. Check the constant documentation to understand error code.
+return the error of the last communication (Tx or Rx). The error could be test using mask`(getError() & DXL_ERR_VOLTAGE)`. Check the constant documentation to understand error code.
 ### unsigned short ping(const byte  ID) 
 ping the servo specified by ID. The return value is the error (same as getError()). To check if the communication is available for servo ID 1, do `if(dxlCom.ping(1) == DXL_ERR_SUCCESS)`.
 ### unsigned short action(const byte  ID)
